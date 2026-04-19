@@ -1,0 +1,59 @@
+&spi2 {
+    compatible = "zephyr,spi-emul-controller";
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    st7735@0 {
+        compatible = "sitronix,st7735r";
+        status = "okay";
+        spi-max-frequency = <27000000>;
+        reg = <0>;
+        spi-cpol;
+        spi-cpha;
+        cmd-data-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;  // DC
+        reset-gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;      // RST
+        pixel-format = <0>;
+        width = <160>;
+        height = <80>;
+        orientation = <0>;
+    };
+};
+
+&spi2 {
+    status = "okay";
+    pinctrl-0 = <&spi2_default>;
+    pinctrl-names = "default";
+    cs-gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;  // CS
+};
+
+&pinctrl {
+    spi2_default: spi2_default {
+        group1 {
+            pinmux = <ESP32C3_PINMUX(6, ESP32C3_FUNC_SPI2_MOSI, 0)>,  // MOSI GPIO6
+                     <ESP32C3_PINMUX(4, ESP32C3_FUNC_SPI2_SCK, 0)>;   // SCK GPIO4
+        };
+    };
+};
+
+&gpio0 {
+    status = "okay";
+
+    blink_led: blink_led {
+        gpio-hog;
+        gpios = <8 GPIO_ACTIVE_HIGH>;
+        output-low;
+    };
+
+    buzzer_pin: buzzer_pin {
+        gpio-hog;
+        gpios = <9 GPIO_ACTIVE_HIGH>;
+        output-low;
+    };
+
+    btn_pin: btn_pin {
+        gpio-hog;
+        gpios = <10 GPIO_ACTIVE_HIGH>;
+        input;
+    };
+};
